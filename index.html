@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#009270" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ruhan's Cricket" />
+  <title>Ruhan's Cricket Adventure</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --green: #009270;
+      --green-dark: #006d53;
+      --green-soft: #e6f7f2;
+      --sky: #dff4ff;
+      --cream: #fffdf6;
+      --pitch: #e4f8e8;
+      --gold: #f59e0b;
+      --gold-soft: #fef3c7;
+      --ink: #0f172a;
+      --ink-soft: #475569;
+      --card: #ffffff;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 6px 18px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 14px 32px rgba(15, 23, 42, 0.14);
+      --font-display: "Fredoka", "Avenir Next Rounded", "Trebuchet MS", "Nunito", system-ui, sans-serif;
+      --font-body: -apple-system, BlinkMacSystemFont, "Nunito", "Segoe UI", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 6%, rgba(253, 224, 71, 0.35) 0%, transparent 32%),
+        radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.35) 0%, transparent 34%),
+        linear-gradient(180deg, var(--sky) 0%, var(--cream) 40%, var(--pitch) 100%);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding:
+        max(14px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(28px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+    }
+
+    .app-shell {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 2.5px solid var(--green);
+      border-radius: var(--radius-pill);
+      padding: 7px 14px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--green-dark);
+      box-shadow: 0 4px 10px rgba(0, 146, 112, 0.14);
+      cursor: pointer;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 800;
+      background: #ffffff;
+      color: var(--ink);
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-pill);
+      padding: 8px 14px;
+      min-height: 42px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.97); }
+    .icon-btn.active {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
+
+    /* VIEWS */
+    .view { display: none; animation: fadeIn 0.22s ease; }
+    .view.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* HERO / HOME SCREEN */
+    .hero-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 55%, #fffbeb 100%);
+      border: 3px solid var(--green);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        padding: 18px 16px;
+      }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.65rem, 4vw, 2.35rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+
+    .hero-title span {
+      color: var(--green);
+      text-decoration: underline wavy var(--gold) 3px;
+      text-underline-offset: 5px;
+    }
+
+    .hero-sub {
+      color: var(--ink-soft);
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #00a87e, #007f5f);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 14px 24px;
+      min-height: 52px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0, 146, 112, 0.28);
+      transition: transform 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-secondary {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 800;
+      background: #ffffff;
+      color: var(--green-dark);
+      border: 2.5px solid var(--green);
+      border-radius: var(--radius-pill);
+      padding: 12px 20px;
+      min-height: 52px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .scene-showcase {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 10px;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .scene-showcase svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 14px;
+    }
+
+    .scene-caption {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--ink-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px;
+    }
+
+    /* MIXED PLAYER STRIP */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 10px;
+      gap: 10px;
+    }
+
+    .section-head h2 {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .mini-crew-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 680px) {
+      .mini-crew-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .crew-card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 8px;
+      border: 2px solid #e2e8f0;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .crew-card:active { transform: scale(0.97); }
+    .crew-card svg { width: 100%; height: auto; border-radius: 12px; display: block; }
+    .crew-card span {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    /* HOW TO PLAY PILLS */
+    .rules-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 680px) {
+      .rules-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .shot-rule-card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 12px 10px;
+      text-align: center;
+      border: 2px solid #e2e8f0;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .shot-num {
+      display: inline-flex;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+    .shot-num.s6 { background: #fef08a; color: #991b1b; border: 2px solid #f59e0b; }
+    .shot-num.s4 { background: #e0f2fe; color: #0369a1; border: 2px solid #38bdf8; }
+    .shot-num.s1 { background: #dcfce7; color: #166534; border: 2px solid #4ade80; }
+    .shot-num.s0 { background: #e0e7ff; color: #3730a3; border: 2px solid #818cf8; }
+
+    .shot-rule-card strong { display: block; font-size: 0.92rem; }
+    .shot-rule-card small { color: var(--ink-soft); font-weight: 700; font-size: 0.78rem; }
+
+    /* SETUP SCREEN */
+    .panel-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      border: 2.5px solid #e2e8f0;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .step-label {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .area-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 720px) {
+      .area-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .choice-card {
+      background: #f8fafc;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .choice-card.selected {
+      background: var(--green-soft);
+      border-color: var(--green);
+      box-shadow: 0 6px 14px rgba(0, 146, 112, 0.18);
+    }
+
+    .choice-card .c-top {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .choice-card .c-meta {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-top: 4px;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .select-pill {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 800;
+      background: #f8fafc;
+      border: 2.5px solid #cbd5e1;
+      color: var(--ink);
+      border-radius: var(--radius-pill);
+      padding: 11px 18px;
+      min-height: 48px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .select-pill.selected {
+      background: var(--green);
+      color: #ffffff;
+      border-color: var(--green-dark);
+      box-shadow: 0 6px 12px rgba(0, 146, 112, 0.22);
+    }
+
+    .pool-ready-bar {
+      background: var(--gold-soft);
+      border: 2px solid #fbbf24;
+      color: #92400e;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* QUIZ MATCH SCREEN */
+    .quiz-progress-wrap {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 12px 16px;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      margin-bottom: 14px;
+    }
+
+    .quiz-prog-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .pitch-track {
+      width: 100%;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .pitch-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #0ea5e9, #f59e0b);
+      border-radius: var(--radius-pill);
+      transition: width 0.35s ease;
+    }
+
+    .quiz-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      border: 3px solid var(--green);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quiz-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-chip {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
+
+    .tag-chip.lvl { background: #fef3c7; color: #92400e; }
+    .tag-chip.fmt { background: #e0f2fe; color: #0369a1; }
+
+    .question-text {
+      font-family: var(--font-display);
+      font-size: clamp(1.22rem, 3vw, 1.55rem);
+      font-weight: 800;
+      line-height: 1.32;
+      margin-bottom: 14px;
+      color: var(--ink);
+    }
+
+    .quiz-helper-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .helper-btn {
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      font-weight: 800;
+      border-radius: var(--radius-pill);
+      padding: 8px 14px;
+      min-height: 42px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .helper-btn.speak { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; }
+    .helper-btn.hint { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+
+    .hint-box {
+      display: none;
+      background: #fffbeb;
+      border: 2px dashed #f59e0b;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-weight: 700;
+      color: #92400e;
+    }
+    .hint-box.show { display: block; }
+
+    .nudge-banner {
+      display: none;
+      background: #fff7ed;
+      border: 2px solid #fdba74;
+      color: #9a3412;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-weight: 800;
+      text-align: center;
+      animation: gentleWiggle 0.35s ease;
+    }
+    .nudge-banner.show { display: block; }
+
+    @keyframes gentleWiggle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 620px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+
+    .opt-btn {
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 800;
+      text-align: left;
+      background: #f8fafc;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 13px 14px;
+      min-height: 60px;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .opt-btn:active:not(:disabled) { transform: scale(0.98); }
+
+    .opt-letter {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Gentle fade for tried-not-yet options (NO harsh red!) */
+    .opt-btn.tried {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #94a3b8;
+      opacity: 0.72;
+      cursor: default;
+    }
+    .opt-btn.tried .opt-letter {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .opt-btn.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+      box-shadow: 0 6px 14px rgba(22, 163, 74, 0.22);
+    }
+    .opt-btn.correct .opt-letter {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    /* SHOT GRAPHIC REVEAL */
+    .shot-result-box {
+      display: none;
+      margin-top: 16px;
+      animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .shot-result-box.show { display: block; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .shot-svg-wrap {
+      max-width: 420px;
+      margin: 0 auto 12px;
+    }
+    .shot-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .fact-card {
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      border-radius: 16px;
+      padding: 13px 16px;
+      margin-bottom: 14px;
+    }
+    .fact-card strong { color: #166534; display: block; margin-bottom: 3px; }
+    .fact-card p { color: var(--ink); font-weight: 700; font-size: 0.96rem; }
+
+    .next-row {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* SUMMARY SCREEN */
+    .summary-card {
+      background: linear-gradient(135deg, #ffffff 0%, #fffbeb 55%, #f0fdf4 100%);
+      border: 3px solid var(--gold);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .summary-art {
+      max-width: 280px;
+      margin: 0 auto 14px;
+    }
+    .summary-art svg { width: 100%; height: auto; border-radius: 20px; }
+
+    .shot-breakdown {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+    @media (max-width: 620px) {
+      .shot-breakdown { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .bd-tile {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 12px 8px;
+    }
+    .bd-count {
+      font-family: var(--font-display);
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: var(--green-dark);
+    }
+    .bd-label { font-size: 0.85rem; font-weight: 800; color: var(--ink-soft); }
+
+    /* STICKERS & EXPLORE */
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 680px) {
+      .badges-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .sticker-card {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 14px 12px;
+      text-align: center;
+      opacity: 0.52;
+    }
+    .sticker-card.unlocked {
+      opacity: 1;
+      border-color: var(--gold);
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+      box-shadow: 0 6px 14px rgba(245, 158, 11, 0.16);
+    }
+    .sticker-emoji { font-size: 2rem; margin-bottom: 6px; display: block; }
+    .sticker-name { font-weight: 800; font-size: 0.94rem; }
+    .sticker-desc { font-size: 0.78rem; font-weight: 700; color: var(--ink-soft); margin-top: 3px; }
+
+    .search-bar {
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 12px 16px;
+      border-radius: var(--radius-pill);
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .explore-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 680px) {
+      .explore-list { grid-template-columns: 1fr; }
+    }
+
+    .fact-tile {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .fact-tile h4 { font-size: 0.96rem; margin: 6px 0; }
+    .fact-tile .ans-pill {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 6px;
+    }
+    .fact-tile p { font-size: 0.85rem; color: var(--ink-soft); font-weight: 600; }
+
+    /* CELEBRATION CONFETTI */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 999;
+    }
+    .confetti-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      animation: fall 1.2s ease-out forwards;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(85vh) rotate(540deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="confetti-layer" id="confettiLayer"></div>
+
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <button class="brand-pill" id="homeNavBtn" type="button">
+        🏏 Ruhan's Cricket
+      </button>
+      <div class="top-actions">
+        <button class="icon-btn" id="clubNavBtn" type="button">🏆 Stickers &amp; Facts</button>
+        <button class="icon-btn active" id="soundToggleBtn" type="button" aria-label="Toggle Sound">🔊 Sound On</button>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         VIEW 1: HOME
+         ================================================================ -->
+    <section class="view active" id="view-home">
+      <div class="hero-card">
+        <div>
+          <div class="hero-badge">🏏 722 Kid-Friendly Questions • Works Offline!</div>
+          <h1 class="hero-title">Welcome to <span>Ruhan's</span> Cricket World!</h1>
+          <p class="hero-sub">
+            No tricky points to lose—just keep swinging until you find the answer and hit Sixers, Fours, and Singles!
+          </p>
+          <div class="cta-row">
+            <button class="btn-primary" id="goSetupBtn" type="button">🚀 Play Cricket Quiz</button>
+            <button class="btn-secondary" id="goClubBtn" type="button">🏆 Stickers (<span id="homeBadgeCount">0</span>)</button>
+          </div>
+        </div>
+        <div class="scene-showcase" id="heroShowcase" title="Tap to meet another cricket star!">
+          <div id="heroSceneSvg"></div>
+          <div class="scene-caption">
+            <span id="heroSceneTitle">Lofted Sixer!</span>
+            <span>Tap to switch 🔄</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>💥 How Shots Work (No Tears, Just Fun!)</h2>
+      </div>
+      <div class="rules-strip">
+        <div class="shot-rule-card">
+          <span class="shot-num s6">6</span>
+          <strong>1st Try!</strong>
+          <small>Smash a giant Sixer!</small>
+        </div>
+        <div class="shot-rule-card">
+          <span class="shot-num s4">4</span>
+          <strong>2nd Try!</strong>
+          <small>Race it for a Four!</small>
+        </div>
+        <div class="shot-rule-card">
+          <span class="shot-num s1">1</span>
+          <strong>3rd Try!</strong>
+          <small>Dash a quick Single!</small>
+        </div>
+        <div class="shot-rule-card">
+          <span class="shot-num s0">0</span>
+          <strong>4th Try!</strong>
+          <small>Safe! Learn &amp; smile!</small>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>🌟 Meet Your Cricket Crew</h2>
+      </div>
+      <div class="mini-crew-grid" id="homeCrewGrid"></div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 2: PRE-QUIZ SETUP
+         ================================================================ -->
+    <section class="view" id="view-setup">
+      <div class="panel-card">
+        <div class="step-label">1️⃣ Which Cricket Area do you want to play?</div>
+        <div class="area-grid" id="areaGrid"></div>
+
+        <div class="step-label">2️⃣ Pick Your Level</div>
+        <div class="pill-group" id="levelPills">
+          <button class="select-pill selected" data-level="ALL" type="button">🎯 Mixed (All Levels)</button>
+          <button class="select-pill" data-level="1" type="button">🌱 Level 1: Rookie (Age 6+)</button>
+          <button class="select-pill" data-level="2" type="button">🌟 Level 2: Rising Star</button>
+          <button class="select-pill" data-level="3" type="button">🧠 Level 3: Master (Dad Mode)</button>
+        </div>
+
+        <div class="step-label">3️⃣ Format Focus</div>
+        <div class="pill-group" id="formatPills">
+          <button class="select-pill selected" data-fmt="ALL" type="button">🌍 All Formats</button>
+          <button class="select-pill" data-fmt="ODI" type="button">🔵 ODI</button>
+          <button class="select-pill" data-fmt="T20I" type="button">🟣 T20I</button>
+          <button class="select-pill" data-fmt="IPL" type="button">🟡 IPL</button>
+          <button class="select-pill" data-fmt="TEST" type="button">🔴 Test</button>
+        </div>
+
+        <div class="step-label">4️⃣ How Many Questions (Balls)?</div>
+        <div class="pill-group" id="lengthPills">
+          <button class="select-pill selected" data-len="20" type="button">🏏 20</button>
+          <button class="select-pill" data-len="40" type="button">🔥 40</button>
+          <button class="select-pill" data-len="60" type="button">⚡ 60</button>
+          <button class="select-pill" data-len="80" type="button">🌟 80</button>
+          <button class="select-pill" data-len="100" type="button">💯 100 (Max)</button>
+          <button class="select-pill" data-len="ALL" type="button">🏆 All Questions</button>
+        </div>
+
+        <div class="pool-ready-bar">
+          <span id="poolReadyText">20 balls ready!</span>
+          <button class="btn-primary" id="startMatchBtn" type="button">Start Match! 💥</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 3: ACTIVE QUIZ
+         ================================================================ -->
+    <section class="view" id="view-quiz">
+      <div class="quiz-progress-wrap">
+        <div class="quiz-prog-top">
+          <span id="quizBallLabel">Ball 1 of 20</span>
+          <button class="helper-btn" id="quitQuizBtn" type="button" style="min-height:36px; padding:5px 12px;">✕ Exit</button>
+        </div>
+        <div class="pitch-track">
+          <div class="pitch-fill" id="quizPitchFill"></div>
+        </div>
+      </div>
+
+      <div class="quiz-card">
+        <div class="quiz-meta-row">
+          <div class="tag-row" id="quizTags"></div>
+        </div>
+
+        <div class="question-text" id="quizQuestionText"></div>
+
+        <div class="quiz-helper-row">
+          <button class="helper-btn speak" id="quizSpeakBtn" type="button">🔊 Read Aloud</button>
+          <button class="helper-btn hint" id="quizHintBtn" type="button">💡 Hint</button>
+        </div>
+
+        <div class="hint-box" id="quizHintBox"></div>
+        <div class="nudge-banner" id="quizNudgeBanner">Ooh, close! Try another answer! 🏏</div>
+
+        <div class="options-grid" id="quizOptionsGrid"></div>
+
+        <div class="shot-result-box" id="shotResultBox">
+          <div class="shot-svg-wrap" id="shotSvgWrap"></div>
+          <div class="fact-card">
+            <strong>💡 Did You Know?</strong>
+            <p id="quizFactText"></p>
+          </div>
+          <div class="next-row">
+            <button class="btn-primary" id="nextBallBtn" type="button">Next Ball ➡️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 4: END OF INNINGS SUMMARY
+         ================================================================ -->
+    <section class="view" id="view-summary">
+      <div class="summary-card">
+        <div class="summary-art" id="summaryArt"></div>
+        <h1 class="hero-title" style="margin-bottom:6px;">Awesome Innings, <span>Ruhan!</span></h1>
+        <p class="hero-sub" id="summarySubtitle" style="margin-bottom:10px;">
+          You completed every single ball and learned amazing cricket facts!
+        </p>
+
+        <div class="shot-breakdown">
+          <div class="bd-tile">
+            <div class="bd-count" id="sumSixes">0</div>
+            <div class="bd-label">💥 Sixers (6)</div>
+          </div>
+          <div class="bd-tile">
+            <div class="bd-count" id="sumFours">0</div>
+            <div class="bd-label">🏏 Fours (4)</div>
+          </div>
+          <div class="bd-tile">
+            <div class="bd-count" id="sumSingles">0</div>
+            <div class="bd-label">🏃 Singles (1)</div>
+          </div>
+          <div class="bd-tile">
+            <div class="bd-count" id="sumZeros">0</div>
+            <div class="bd-label">🛡️ Safe Balls (0)</div>
+          </div>
+        </div>
+
+        <div id="newlyUnlockedWrap" style="margin-bottom:16px;"></div>
+
+        <div class="cta-row" style="justify-content:center;">
+          <button class="btn-primary" id="playAgainSetupBtn" type="button">🏏 Play Another Match</button>
+          <button class="btn-secondary" id="summaryHomeBtn" type="button">🏠 Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 5: STICKER CLUB & FACT EXPLORER (OUT OF QUIZ)
+         ================================================================ -->
+    <section class="view" id="view-club">
+      <div class="panel-card">
+        <div class="section-head" style="margin-top:0;">
+          <h2>🏆 Ruhan's Sticker Badges</h2>
+        </div>
+        <div class="badges-grid" id="badgesGrid"></div>
+
+        <div class="section-head">
+          <h2>🎨 Cricket Heroes Gallery</h2>
+        </div>
+        <div class="mini-crew-grid" id="clubCrewGrid"></div>
+
+        <div class="section-head">
+          <h2>📚 Explore Cricket Facts (<span id="exploreTotalLabel">722</span>)</h2>
+        </div>
+        <input type="search" id="exploreSearch" class="search-bar" placeholder="Search Virat, Dhoni, stadium, yorker, flag..." />
+        <div class="pill-group" id="exploreCatPills"></div>
+        <div class="explore-list" id="exploreList"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="graphics.js"></script>
+  <script src="questions.js"></script>
+  <script>
+    /* ======================================================================
+       1. DATA NORMALIZATION & METADATA
+       ====================================================================== */
+    const CATEGORY_META = [
+      { id: "ALL", label: "All Areas (Mega Mix)", emoji: "🌈", sceneIdx: 0 },
+      { id: "Records & Milestones", label: "Records & Milestones", emoji: "📈", sceneIdx: 5 },
+      { id: "Stadiums, Pitches & Cities", label: "Stadiums & Cities", emoji: "🏟️", sceneIdx: 6 },
+      { id: "Countries, Flags & Nicknames", label: "Countries & Flags", emoji: "🌍", sceneIdx: 4 },
+      { id: "Cricket Heroes & Legends", label: "Heroes & Legends", emoji: "🌟", sceneIdx: 0 },
+      { id: "World Cups, IPL & Tournaments", label: "World Cups & IPL", emoji: "🏆", sceneIdx: 5 },
+      { id: "Rules, Signals & Positions", label: "Rules & Positions", emoji: "☝️", sceneIdx: 3 },
+      { id: "Bowling Magic & Batting Shots", label: "Bowling & Shots", emoji: "💥", sceneIdx: 1 },
+      { id: "Fun Trivia & Did You Know?", label: "Fun Trivia", emoji: "🎉", sceneIdx: 7 }
+    ];
+
+    const QUESTIONS = RAW_QUESTIONS.map((r, i) => ({
+      id: i + 1,
+      category: r[0],
+      format: r[1],
+      level: r[2],
+      q: r[3],
+      options: r[4],
+      answer: r[5],
+      hint: r[6],
+      fact: r[7]
+    }));
+
+    const STICKER_DEFS = [
+      { id: "first_match", emoji: "🏏", name: "Opening Batter", desc: "Finished your first cricket quiz!" },
+      { id: "sixer_kid", emoji: "💥", name: "Sixer Star", desc: "Hit 5 Sixers in a single match!" },
+      { id: "sixer_king", emoji: "👑", name: "Sixer King", desc: "Hit 15+ Sixers in a single match!" },
+      { id: "match_40", emoji: "🔥", name: "Super Over Hero", desc: "Completed a 40+ ball match!" },
+      { id: "match_100", emoji: "💯", name: "Century Champion", desc: "Completed a 100-ball match!" },
+      { id: "rookie_pro", emoji: "🌱", name: "Level 1 Winner", desc: "Played a Level 1 Rookie match!" },
+      { id: "ipl_fan", emoji: "🟡", name: "IPL Superfan", desc: "Played a World Cups & IPL round!" },
+      { id: "stadium_scout", emoji: "🏟️", name: "Stadium Scout", desc: "Played a Stadiums & Cities round!" },
+      { id: "five_matches", emoji: "🥇", name: "Match Legend", desc: "Completed 5 full quiz matches!" }
+    ];
+
+    /* ======================================================================
+       2. STORAGE & AUDIO HELPERS
+       ====================================================================== */
+    const LS_KEY = "ruhan_cricket_adventure_v1";
+    let savedStats = {
+      matchesPlayed: 0,
+      totalSixers: 0,
+      unlockedBadges: []
+    };
+    try {
+      const parsed = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+      if (parsed && typeof parsed === "object") {
+        savedStats = {
+          matchesPlayed: Number(parsed.matchesPlayed || 0),
+          totalSixers: Number(parsed.totalSixers || 0),
+          unlockedBadges: Array.isArray(parsed.unlockedBadges) ? parsed.unlockedBadges : []
+        };
+      }
+    } catch (_) {}
+
+    function persistStats() {
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify(savedStats));
+      } catch (_) {}
+      document.getElementById("homeBadgeCount").textContent = savedStats.unlockedBadges.length;
+    }
+
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playChime(type) {
+      if (!soundEnabled) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const notes =
+          type === "six" ? [523.25, 659.25, 783.99, 1046.5] :
+          type === "four" ? [440, 554.37, 659.25] :
+          type === "one" ? [440, 523.25] :
+          type === "zero" ? [392, 440] :
+          [320]; // gentle soft tap for retry
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type === "nudge" ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(type === "nudge" ? 0.05 : 0.12, now + idx * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.22);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.24);
+        });
+      } catch (_) {}
+    }
+
+    function launchConfetti(count = 24) {
+      const layer = document.getElementById("confettiLayer");
+      const colors = ["#f59e0b", "#10b981", "#0ea5e9", "#ef4444", "#a855f7", "#facc15"];
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement("div");
+        dot.className = "confetti-dot";
+        dot.style.left = `${Math.random() * 100}%`;
+        dot.style.top = "-12px";
+        dot.style.background = colors[i % colors.length];
+        dot.style.animationDelay = `${Math.random() * 0.25}s`;
+        layer.appendChild(dot);
+        setTimeout(() => dot.remove(), 1500);
+      }
+    }
+
+    function speakText(text) {
+      try {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 0.92;
+        u.pitch = 1.04;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /* ======================================================================
+       3. VIEW SWITCHING & HOME GRAPHICS
+       ====================================================================== */
+    function showView(name) {
+      stopSpeech();
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${name}`));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    let heroSceneIdx = 0;
+    function renderHeroScene() {
+      const scene = PLAYER_SCENES[heroSceneIdx % PLAYER_SCENES.length];
+      document.getElementById("heroSceneSvg").innerHTML = scene.svg;
+      document.getElementById("heroSceneTitle").textContent = scene.title;
+    }
+
+    function renderCrewGrid(containerId, indices) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = indices.map(idx => {
+        const s = PLAYER_SCENES[idx];
+        return `<div class="crew-card" data-scene="${idx}">${s.svg}<span>${s.caption}</span></div>`;
+      }).join("");
+      el.querySelectorAll(".crew-card").forEach(card => {
+        card.addEventListener("click", () => {
+          heroSceneIdx = Number(card.dataset.scene);
+          renderHeroScene();
+        });
+      });
+    }
+
+    /* ======================================================================
+       4. SETUP LOGIC
+       ====================================================================== */
+    let setupState = {
+      area: "ALL",
+      level: "ALL",
+      format: "ALL",
+      length: "20"
+    };
+
+    function getMatchingPool() {
+      let pool = QUESTIONS.filter(q => {
+        const areaOk = setupState.area === "ALL" || q.category === setupState.area;
+        const lvlOk = setupState.level === "ALL" || q.level === Number(setupState.level);
+        const fmtOk = setupState.format === "ALL" || q.format === setupState.format;
+        return areaOk && lvlOk && fmtOk;
+      });
+      // If user chose a specific format + non-ALL category where pure format count is small, include general 'ALL' format items from that category
+      if (pool.length < 5 && setupState.format !== "ALL") {
+        pool = QUESTIONS.filter(q => {
+          const areaOk = setupState.area === "ALL" || q.category === setupState.area;
+          const lvlOk = setupState.level === "ALL" || q.level === Number(setupState.level);
+          const fmtOk = q.format === setupState.format || q.format === "ALL";
+          return areaOk && lvlOk && fmtOk;
+        });
+      }
+      return pool;
+    }
+
+    function updateSetupReadyBar() {
+      const pool = getMatchingPool();
+      const targetLen = setupState.length === "ALL" ? pool.length : Math.min(Number(setupState.length), pool.length);
+      const label = pool.length === 0
+        ? "No matching questions — try Mixed Levels!"
+        : `${targetLen} Balls Ready! (${pool.length} matching questions)`;
+      document.getElementById("poolReadyText").textContent = label;
+      document.getElementById("startMatchBtn").disabled = pool.length === 0;
+    }
+
+    function renderAreaGrid() {
+      const grid = document.getElementById("areaGrid");
+      grid.innerHTML = CATEGORY_META.map(c => {
+        const count = c.id === "ALL" ? QUESTIONS.length : QUESTIONS.filter(q => q.category === c.id).length;
+        return `
+          <button type="button" class="choice-card ${setupState.area === c.id ? "selected" : ""}" data-area="${c.id}">
+            <div class="c-top"><span>${c.emoji}</span><span>${c.label}</span></div>
+            <div class="c-meta">${count} questions</div>
+          </button>`;
+      }).join("");
+
+      grid.querySelectorAll(".choice-card").forEach(btn => {
+        btn.addEventListener("click", () => {
+          setupState.area = btn.dataset.area;
+          grid.querySelectorAll(".choice-card").forEach(b => b.classList.toggle("selected", b === btn));
+          updateSetupReadyBar();
+        });
+      });
+    }
+
+    function bindPillGroup(containerId, stateKey, dataAttr) {
+      const wrap = document.getElementById(containerId);
+      wrap.querySelectorAll(".select-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          setupState[stateKey] = btn.dataset[dataAttr];
+          wrap.querySelectorAll(".select-pill").forEach(b => b.classList.toggle("selected", b === btn));
+          updateSetupReadyBar();
+        });
+      });
+    }
+
+    /* ======================================================================
+       5. NO-TEARS QUIZ ENGINE
+       ====================================================================== */
+    let activeQuiz = null;
+
+    function startMatch() {
+      const pool = shuffle(getMatchingPool());
+      if (pool.length === 0) return;
+      const count = setupState.length === "ALL" ? pool.length : Math.min(Number(setupState.length), pool.length);
+
+      activeQuiz = {
+        pool: pool.slice(0, count),
+        index: 0,
+        attemptsThisBall: 0,
+        solvedThisBall: false,
+        sixers: 0,
+        fours: 0,
+        singles: 0,
+        zeros: 0,
+        area: setupState.area,
+        level: setupState.level
+      };
+      showView("quiz");
+      renderCurrentBall();
+    }
+
+    function renderCurrentBall() {
+      const q = activeQuiz.pool[activeQuiz.index];
+      activeQuiz.attemptsThisBall = 0;
+      activeQuiz.solvedThisBall = false;
+
+      const total = activeQuiz.pool.length;
+      document.getElementById("quizBallLabel").textContent = `Ball ${activeQuiz.index + 1} of ${total}`;
+      document.getElementById("quizPitchFill").style.width = `${Math.round((activeQuiz.index / total) * 100)}%`;
+
+      const lvlNames = { 1: "Level 1: Rookie", 2: "Level 2: Rising Star", 3: "Level 3: Master" };
+      document.getElementById("quizTags").innerHTML = `
+        <span class="tag-chip">${q.category}</span>
+        <span class="tag-chip lvl">${lvlNames[q.level]}</span>
+        <span class="tag-chip fmt">${q.format}</span>
+      `;
+
+      document.getElementById("quizQuestionText").textContent = q.q;
+      const hintBox = document.getElementById("quizHintBox");
+      hintBox.classList.remove("show");
+      hintBox.textContent = `💡 Hint: ${q.hint}`;
+
+      document.getElementById("quizNudgeBanner").classList.remove("show");
+      document.getElementById("shotResultBox").classList.remove("show");
+
+      const shuffledOpts = shuffle(q.options.map((text, idx) => ({ text, isCorrect: idx === q.answer })));
+      const letters = ["A", "B", "C", "D"];
+      const grid = document.getElementById("quizOptionsGrid");
+      grid.innerHTML = "";
+      shuffledOpts.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${opt.text}</span>`;
+        btn.addEventListener("click", () => handleOptionTap(btn, opt.isCorrect, q));
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleOptionTap(btn, isCorrect, q) {
+      if (activeQuiz.solvedThisBall || btn.disabled) return;
+      activeQuiz.attemptsThisBall += 1;
+
+      if (!isCorrect) {
+        btn.disabled = true;
+        btn.classList.add("tried");
+        const nudge = document.getElementById("quizNudgeBanner");
+        const messages = [
+          "Ooh, close! Have another swing! 🏏",
+          "Good try! Pick another one! 🌟",
+          "Almost there! Try the next choice! 💪"
+        ];
+        nudge.textContent = messages[Math.min(activeQuiz.attemptsThisBall - 1, messages.length - 1)];
+        nudge.classList.remove("show");
+        void nudge.offsetWidth;
+        nudge.classList.add("show");
+        playChime("nudge");
+        return;
+      }
+
+      // Solved!
+      activeQuiz.solvedThisBall = true;
+      btn.classList.add("correct");
+      document.querySelectorAll("#quizOptionsGrid .opt-btn").forEach(b => { b.disabled = true; });
+      document.getElementById("quizNudgeBanner").classList.remove("show");
+
+      const attempts = activeQuiz.attemptsThisBall;
+      if (attempts === 1) {
+        activeQuiz.sixers += 1;
+        playChime("six");
+        launchConfetti(26);
+      } else if (attempts === 2) {
+        activeQuiz.fours += 1;
+        playChime("four");
+        launchConfetti(14);
+      } else if (attempts === 3) {
+        activeQuiz.singles += 1;
+        playChime("one");
+      } else {
+        activeQuiz.zeros += 1;
+        playChime("zero");
+      }
+
+      document.getElementById("shotSvgWrap").innerHTML = getShotGraphicSvg(attempts);
+      document.getElementById("quizFactText").textContent = q.fact;
+
+      const isLast = activeQuiz.index + 1 >= activeQuiz.pool.length;
+      document.getElementById("nextBallBtn").textContent = isLast ? "Finish Innings! 🏆" : "Next Ball ➡️";
+      document.getElementById("shotResultBox").classList.add("show");
+      document.getElementById("quizPitchFill").style.width = `${Math.round(((activeQuiz.index + 1) / activeQuiz.pool.length) * 100)}%`;
+
+      setTimeout(() => {
+        document.getElementById("shotResultBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 80);
+    }
+
+    function finishInnings() {
+      savedStats.matchesPlayed += 1;
+      savedStats.totalSixers += activeQuiz.sixers;
+
+      const newlyUnlocked = [];
+      function grant(id) {
+        if (!savedStats.unlockedBadges.includes(id)) {
+          savedStats.unlockedBadges.push(id);
+          newlyUnlocked.push(STICKER_DEFS.find(s => s.id === id));
+        }
+      }
+
+      grant("first_match");
+      if (activeQuiz.sixers >= 5) grant("sixer_kid");
+      if (activeQuiz.sixers >= 15) grant("sixer_king");
+      if (activeQuiz.pool.length >= 40) grant("match_40");
+      if (activeQuiz.pool.length >= 100) grant("match_100");
+      if (activeQuiz.level === "1") grant("rookie_pro");
+      if (activeQuiz.area === "World Cups, IPL & Tournaments") grant("ipl_fan");
+      if (activeQuiz.area === "Stadiums, Pitches & Cities") grant("stadium_scout");
+      if (savedStats.matchesPlayed >= 5) grant("five_matches");
+
+      persistStats();
+
+      document.getElementById("summaryArt").innerHTML = PLAYER_SCENES[5].svg;
+      document.getElementById("sumSixes").textContent = activeQuiz.sixers;
+      document.getElementById("sumFours").textContent = activeQuiz.fours;
+      document.getElementById("sumSingles").textContent = activeQuiz.singles;
+      document.getElementById("sumZeros").textContent = activeQuiz.zeros;
+
+      const wrap = document.getElementById("newlyUnlockedWrap");
+      if (newlyUnlocked.length > 0) {
+        wrap.innerHTML = `<div class="fact-card" style="background:#fffbeb; border-color:#f59e0b;">
+          <strong>🎉 New Sticker${newlyUnlocked.length > 1 ? "s" : ""} Unlocked!</strong>
+          <p>${newlyUnlocked.map(b => `${b.emoji} ${b.name}`).join("  •  ")}</p>
+        </div>`;
+      } else {
+        wrap.innerHTML = "";
+      }
+
+      launchConfetti(36);
+      playChime("six");
+      showView("summary");
+    }
+
+    /* ======================================================================
+       6. STICKER CLUB & FACT EXPLORER
+       ====================================================================== */
+    let exploreCat = "ALL";
+
+    function renderBadgesGrid() {
+      document.getElementById("badgesGrid").innerHTML = STICKER_DEFS.map(s => {
+        const ok = savedStats.unlockedBadges.includes(s.id);
+        return `
+          <div class="sticker-card ${ok ? "unlocked" : ""}">
+            <span class="sticker-emoji">${ok ? s.emoji : "🔒"}</span>
+            <div class="sticker-name">${s.name}</div>
+            <div class="sticker-desc">${s.desc}</div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderExplorePills() {
+      const wrap = document.getElementById("exploreCatPills");
+      wrap.innerHTML = CATEGORY_META.map(c =>
+        `<button type="button" class="select-pill ${exploreCat === c.id ? "selected" : ""}" data-cat="${c.id}" style="min-height:40px; padding:7px 14px; font-size:0.85rem;">${c.emoji} ${c.id === "ALL" ? "All" : c.label}</button>`
+      ).join("");
+      wrap.querySelectorAll(".select-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          exploreCat = btn.dataset.cat;
+          wrap.querySelectorAll(".select-pill").forEach(b => b.classList.toggle("selected", b === btn));
+          renderExploreList();
+        });
+      });
+    }
+
+    function renderExploreList() {
+      const qStr = document.getElementById("exploreSearch").value.trim().toLowerCase();
+      const filtered = QUESTIONS.filter(item => {
+        if (exploreCat !== "ALL" && item.category !== exploreCat) return false;
+        if (qStr) {
+          const hay = `${item.q} ${item.options[item.answer]} ${item.fact} ${item.category}`.toLowerCase();
+          if (!hay.includes(qStr)) return false;
+        }
+        return true;
+      });
+      document.getElementById("exploreTotalLabel").textContent = filtered.length;
+      const slice = filtered.slice(0, 60);
+      const listEl = document.getElementById("exploreList");
+      listEl.innerHTML = slice.map(item => `
+        <article class="fact-tile">
+          <div class="tag-row"><span class="tag-chip">${item.category}</span><span class="tag-chip fmt">${item.format}</span></div>
+          <h4>${item.q}</h4>
+          <div class="ans-pill">✅ ${item.options[item.answer]}</div>
+          <p>${item.fact}</p>
+        </article>
+      `).join("") + (filtered.length > 60 ? `<p style="grid-column:1/-1; text-align:center; font-weight:800; color:var(--ink-soft); padding:10px;">Showing first 60 of ${filtered.length} — type in Search to find any player, stadium, or rule!</p>` : "");
+    }
+
+    /* ======================================================================
+       7. INIT & EVENT BINDINGS
+       ====================================================================== */
+    persistStats();
+    renderHeroScene();
+    renderCrewGrid("homeCrewGrid", [0, 1, 2, 3]);
+    renderCrewGrid("clubCrewGrid", [4, 5, 6, 7]);
+    renderAreaGrid();
+    bindPillGroup("levelPills", "level", "level");
+    bindPillGroup("formatPills", "format", "fmt");
+    bindPillGroup("lengthPills", "length", "len");
+    updateSetupReadyBar();
+
+    document.getElementById("heroShowcase").addEventListener("click", () => {
+      heroSceneIdx = (heroSceneIdx + 1) % PLAYER_SCENES.length;
+      renderHeroScene();
+    });
+
+    document.getElementById("homeNavBtn").addEventListener("click", () => showView("home"));
+    document.getElementById("goSetupBtn").addEventListener("click", () => showView("setup"));
+    document.getElementById("goClubBtn").addEventListener("click", () => {
+      renderBadgesGrid();
+      renderExplorePills();
+      renderExploreList();
+      showView("club");
+    });
+    document.getElementById("clubNavBtn").addEventListener("click", () => {
+      renderBadgesGrid();
+      renderExplorePills();
+      renderExploreList();
+      showView("club");
+    });
+    document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.currentTarget.classList.toggle("active", soundEnabled);
+      e.currentTarget.textContent = soundEnabled ? "🔊 Sound On" : "🔇 Sound Off";
+    });
+
+    document.getElementById("startMatchBtn").addEventListener("click", startMatch);
+    document.getElementById("quitQuizBtn").addEventListener("click", () => showView("setup"));
+    document.getElementById("quizHintBtn").addEventListener("click", () => {
+      document.getElementById("quizHintBox").classList.add("show");
+    });
+    document.getElementById("quizSpeakBtn").addEventListener("click", () => {
+      const q = activeQuiz && activeQuiz.pool[activeQuiz.index];
+      if (!q) return;
+      const optTexts = [...document.querySelectorAll("#quizOptionsGrid .opt-btn span:last-child")].map(s => s.textContent);
+      speakText(`${q.q} Choices are: ${optTexts.join(", ")}`);
+    });
+    document.getElementById("nextBallBtn").addEventListener("click", () => {
+      stopSpeech();
+      if (activeQuiz.index + 1 < activeQuiz.pool.length) {
+        activeQuiz.index += 1;
+        renderCurrentBall();
+      } else {
+        finishInnings();
+      }
+    });
+    document.getElementById("playAgainSetupBtn").addEventListener("click", () => showView("setup"));
+    document.getElementById("summaryHomeBtn").addEventListener("click", () => showView("home"));
+    document.getElementById("exploreSearch").addEventListener("input", renderExploreList);
+
+    // Register Service Worker for offline iPhone/iPad support
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
